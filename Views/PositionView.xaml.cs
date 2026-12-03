@@ -995,13 +995,16 @@ namespace Check.Views
 
         private void HandleMove(Move move)
         {
-            Position.MoveInSitu(ref move);
+            PositionViewModel.Move(ref move);
 
             Position.GetMovesAndTakes();
 
             UndoActionStack.Push(new UndoableMove(this, move));
 
-            SetDefaultStatus();
+            ResetStatus  ();
+            RefreshFields();
+
+          //SetDefaultStatus();
         }
 
         private async Task HandleMoveExt(Move move)
@@ -1400,21 +1403,27 @@ namespace Check.Views
 
             if (ReferenceEquals(x, y))  return true ;
 
-            for (int index = 0; index < x.Length; index++) { if (x[index] != y[index]) return false; }
+            return x.AsSpan().SequenceEqual(y.AsSpan());
 
-            return true;
+          //for (int index = 0; index < x.Length; index++) { if (x[index] != y[index]) return false; }
+
+          //return true;
         }
 
         public int GetHashCode(byte[] obj)
         {
-            if (obj is null) return 0;
+            HashCode hash = new HashCode();
+            hash.Add(obj);
+            return hash.ToHashCode();
 
-            unchecked
-            {
-                int hash = 17;
-                foreach (var b in obj)
-                    hash = hash * 31 + b;
-                return hash;
-            }
+          //if (obj is null) return 0;
+
+          //unchecked
+          //{
+          //    int hash = 17;
+          //    foreach (var b in obj)
+          //        hash = hash * 31 + b;
+          //    return hash;
+          //}
         }
     }}

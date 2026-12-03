@@ -43,7 +43,7 @@ namespace Check.ViewModels
 
         #region Public properties
 
-        public Dictionary<Position, Position> Positions { get; } = new Dictionary<Position, Position>();
+        public Dictionary<byte[], Position> Positions { get; } = new Dictionary<byte[], Position>(new ByteArrayComparer());
 
         private Position _position;
         public  Position  Position
@@ -55,9 +55,9 @@ namespace Check.ViewModels
                 {
                     _position  = value;
 
-                    if (! Positions.ContainsKey(_position))
+                    if (! Positions.ContainsKey(_position._fields))
                     {
-                          Positions.Add        (_position, _position);
+                          Positions.Add        (_position._fields, _position);
                     }
                 }
             }
@@ -69,6 +69,15 @@ namespace Check.ViewModels
 
         #region Public methods
 
+        public void Move(ref Move move)
+        {
+            Position position = Position.Copy();
+
+            position.MoveInSitu(ref move);
+
+            Position = position;
+        }
+
         public Move MoveRandom()
         {
             Move result = new Move();
@@ -77,11 +86,10 @@ namespace Check.ViewModels
 
             if (count > 0)
             {
-                int randomIndex = Random.Next(count);
+                result = Position.PossibleMoves.ElementAt(Random.Next(count));
 
-                result = Position.PossibleMoves.ElementAt(randomIndex);
+                Move(ref result);
 
-                Position.MoveInSitu(ref result);
                 Position.GetMovesAndTakes();
             }
 
@@ -98,7 +106,8 @@ namespace Check.ViewModels
 
                 Move move = Position.PossibleMoves.ElementAt(randomIndex);
 
-                Position.MoveInSitu(ref move);
+                Move(ref move);
+
                 Position.GetMovesAndTakes();
 
                 if (updateUiIfRequired != null) await updateUiIfRequired(move);
