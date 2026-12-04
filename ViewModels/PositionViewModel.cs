@@ -43,7 +43,9 @@ namespace Check.ViewModels
 
         #region Public properties
 
-        public Dictionary<byte[], Position> Positions { get; } = new Dictionary<byte[], Position>(new ByteArrayComparer());
+        private static ByteArrayComparer MyByteArrayComparer { get; } = new ByteArrayComparer();
+
+        public  Dictionary<byte[], Position> Positions { get; } = new Dictionary<byte[], Position>(MyByteArrayComparer);
 
         private Position _position;
         public  Position  Position
@@ -51,7 +53,7 @@ namespace Check.ViewModels
                      get => _position;
             internal set
             {
-                if (_position != value)
+                if ((_position is null) || (_position.Equals(value)))
                 {
                     _position  = value;
 
@@ -188,7 +190,7 @@ namespace Check.ViewModels
                     Position.    MoveInSitu(ref ownMove);
                     Position.UndoMoveInSitu(ref ownMove);
 
-                    if (! Position.PositionEquals(fieldsBeforeMove)) throw new Exception();
+                    if (! Position.FieldsEqual(fieldsBeforeMove)) throw new Exception();
 #endif
                     Position.    MoveInSitu(ref ownMove);
 
@@ -239,7 +241,7 @@ namespace Check.ViewModels
                                     Position.    MoveInSitu(ref opponentsMove);
                                     Position.UndoMoveInSitu(ref opponentsMove);
 
-                                    if (! Position.PositionEquals(fieldsBeforeTake)) throw new Exception();
+                                    if (! Position.FieldsEqual(fieldsBeforeTake)) throw new Exception();
 #endif
                                     opponentsMoves.Push(opponentsMove);
 
@@ -271,7 +273,7 @@ namespace Check.ViewModels
 
                                     Position.UndoMoveInSitu(ref opponentsMove);
 #if CHECK_MOVES
-                                    if (! Position.PositionEquals(fieldsBeforeTake)) throw new Exception();
+                                    if (! Position.FieldsEqual(fieldsBeforeTake)) throw new Exception();
 #endif
                                     opponentsMoves.Pop();
                                 }
@@ -292,7 +294,7 @@ namespace Check.ViewModels
 
                     Position.UndoMoveInSitu(ref ownMove);
 #if CHECK_MOVES
-                    if (! Position.PositionEquals(fieldsBeforeMove)) throw new Exception();
+                    if (! Position.FieldsEqual(fieldsBeforeMove)) throw new Exception();
 #endif
                     if (updateUiIfRequired != null) await updateUiIfRequired();
 

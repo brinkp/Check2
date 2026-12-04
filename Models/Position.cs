@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Check.Views;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -951,22 +952,22 @@ namespace Check.Models
             GetMovesAndTakes();
         }
 
-      //public bool PositionEquals(byte[] fields) => _fields.AsSpan().SequenceEqual(fields);
-        public bool PositionEquals(byte[] fields)
-        {
-            bool result = true;
-
-            for (int fieldIndex = 0; fieldIndex < MaxNumberOfFields; fieldIndex += 1)
-            {
-                if (_fields[fieldIndex] != fields[fieldIndex])
-                {
-                    result = false;
-                    break;
-                }
-            }
-
-            return result;
-        }
+        public bool FieldsEqual(byte[] fields) => _fields.AsSpan().SequenceEqual(fields);
+      //public bool FieldsEqual(byte[] fields)
+      //{
+      //    bool result = true;
+      //
+      //    for (int fieldIndex = 0; fieldIndex < MaxNumberOfFields; fieldIndex += 1)
+      //    {
+      //        if (_fields[fieldIndex] != fields[fieldIndex])
+      //        {
+      //            result = false;
+      //            break;
+      //        }
+      //    }
+      //
+      //    return result;
+      //}
 
         public Position Copy() => new Position(CopyFields());
 
@@ -1029,6 +1030,14 @@ namespace Check.Models
             get => (TurnEnum) _fields[0];
             set =>            _fields[0] = (byte) value;
         }
+
+        #endregion
+
+        #region Equals
+
+        private static ByteArrayComparer MyByteArrayComparer { get; } = new ByteArrayComparer();
+
+        public bool Equals(Position position2) => (! (position2 is null)) && MyByteArrayComparer.Equals(_fields, position2._fields);
 
         #endregion
     }

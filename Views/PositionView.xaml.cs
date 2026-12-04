@@ -96,8 +96,6 @@ namespace Check.Views
                 Grid.   RowDefinitions.Add(new    RowDefinition { Height = new GridLength(50d) } );
             }
 
-            FieldToBackgroundColorConverterFill fieldToBackgroundColorConverterFill = new FieldToBackgroundColorConverterFill();
-
             FieldViewModels = new FieldViewModel[NumberOfFields];
             FieldViews      = new FieldView     [NumberOfFields];
             Borders         = new Border        [NumberOfFields];
@@ -122,8 +120,6 @@ namespace Check.Views
                     FieldViewModel fieldViewModel = FieldViewModels[fieldIndex - 1] = new FieldViewModel(      positionViewModel, fieldIndex);
                     FieldView      fieldView      = FieldViews     [fieldIndex - 1] = new FieldView     (this,    fieldViewModel, fieldIndex);
 
-                    border2.SetBinding(Border.BackgroundProperty, new Binding { Source = fieldViewModel, Path = new PropertyPath(nameof(FieldViewModel.FieldStatus)), Converter = fieldToBackgroundColorConverterFill, ConverterParameter = this } );
-
                     fieldIndex += 1;
 
                     Grid.SetRow   (border1  , rowIndex        );
@@ -144,7 +140,8 @@ namespace Check.Views
                 delta = 1 - delta;
             }
 
-            SetBorders();
+            SetBindings();
+            SetBorders ();
 
             Content     = Grid;
 
@@ -162,6 +159,49 @@ namespace Check.Views
                 OnPropertyChanged(nameof(ShowAvailableMoves          ));
                 OnPropertyChanged(nameof(DisplayIntermediatePositions));
             } ;
+        }
+
+        private void SetBindings()
+        {
+            FieldToBackgroundColorConverterFill fieldToBackgroundColorConverterFill = new FieldToBackgroundColorConverterFill();
+
+            int       delta = 0;
+            int  fieldIndex = 1;
+
+            for (int rowIndex = 0; rowIndex < NumberOfRows; rowIndex += 1)
+            {
+                for (int columnIndex = 0; columnIndex < NumberOfColumns; columnIndex += 2)
+                {
+                    Border         border2        = Borders        [fieldIndex - 1];
+                    FieldViewModel fieldViewModel = FieldViewModels[fieldIndex - 1];
+
+                    border2.SetBinding(Border.BackgroundProperty, new Binding { Source = fieldViewModel, Path = new PropertyPath(nameof(FieldViewModel.FieldStatus)), Converter = fieldToBackgroundColorConverterFill, ConverterParameter = this } );
+
+                    fieldIndex += 1;
+                }
+
+                delta = 1 - delta;
+            }
+        }
+
+        private void ClearBindings()
+        {
+            FieldToBackgroundColorConverterFill fieldToBackgroundColorConverterFill = new FieldToBackgroundColorConverterFill();
+
+            int       delta = 0;
+            int  fieldIndex = 1;
+
+            for (int rowIndex = 0; rowIndex < NumberOfRows; rowIndex += 1)
+            {
+                for (int columnIndex = 0; columnIndex < NumberOfColumns; columnIndex += 2)
+                {
+                    BindingOperations.ClearBinding(Borders[fieldIndex - 1], Border.BackgroundProperty);
+
+                    fieldIndex += 1;
+                }
+
+                delta = 1 - delta;
+            }
         }
 
         #endregion
@@ -581,7 +621,7 @@ namespace Check.Views
             }
         }
 
-        private int   FromFieldIndex { get; set; }
+        private int  FromFieldIndex { get; set; }
 
         private int _delayOfDisplayOfIntermediatePositions = Properties.Settings.Default.DelayOfDisplayOfIntermediatePositions;
         private int  DelayOfDisplayOfIntermediatePositions
@@ -1404,16 +1444,14 @@ namespace Check.Views
             if (ReferenceEquals(x, y))  return true ;
 
             return x.AsSpan().SequenceEqual(y.AsSpan());
-
-          //for (int index = 0; index < x.Length; index++) { if (x[index] != y[index]) return false; }
-
-          //return true;
         }
 
         public int GetHashCode(byte[] obj)
         {
             HashCode hash = new HashCode();
+
             hash.Add(obj);
+
             return hash.ToHashCode();
 
           //if (obj is null) return 0;
