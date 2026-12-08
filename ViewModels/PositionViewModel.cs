@@ -53,13 +53,13 @@ namespace Check.ViewModels
                      get => _position;
             internal set
             {
-                if ((_position is null) || (_position.Equals(value)))
+                if ((_position is null) || (! _position.Equals(value)))
                 {
                     _position  = value;
 
                     if (! Positions.ContainsKey(_position._fields))
                     {
-                          Positions.Add        (_position._fields, _position);
+                          Positions.Add        (_position.CopyFields(), _position.Copy());
                     }
                 }
             }
@@ -263,7 +263,7 @@ namespace Check.ViewModels
 
                                         if (updateUiIfRequired != null) await updateUiIfRequired();
 
-                                        alreadyHandledPositions.Add(Position._fields, recursionResult);
+                                        alreadyHandledPositions.Add(Position.CopyFields(), recursionResult);
                                     }
 
                                     if (recursionResult == RecursionResult.DoesNotLeadToForcedWin)

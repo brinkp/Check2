@@ -14,6 +14,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using static Check.ViewModels.FieldViewModel;
+using static Check.Views.PositionView;
 // ReSharper disable LocalizableElement
 
 namespace Check.Views
@@ -100,6 +101,8 @@ namespace Check.Views
             FieldViews      = new FieldView     [NumberOfFields];
             Borders         = new Border        [NumberOfFields];
 
+            FieldToBackgroundColorConverterFill fieldToBackgroundColorConverterFill = new FieldToBackgroundColorConverterFill();
+
             int       delta = 0;
             int  fieldIndex = 1;
 
@@ -119,6 +122,8 @@ namespace Check.Views
 
                     FieldViewModel fieldViewModel = FieldViewModels[fieldIndex - 1] = new FieldViewModel(      positionViewModel, fieldIndex);
                     FieldView      fieldView      = FieldViews     [fieldIndex - 1] = new FieldView     (this,    fieldViewModel, fieldIndex);
+
+                    border2.SetBinding(Border.BackgroundProperty, new Binding { Source = fieldViewModel, Path = new PropertyPath(nameof(FieldViewModel.FieldStatus)), Converter = fieldToBackgroundColorConverterFill, ConverterParameter = this } );
 
                     fieldIndex += 1;
 
@@ -140,7 +145,7 @@ namespace Check.Views
                 delta = 1 - delta;
             }
 
-            SetBindings();
+          //SetBindings();
             SetBorders ();
 
             Content     = Grid;
@@ -161,48 +166,48 @@ namespace Check.Views
             } ;
         }
 
-        private void SetBindings()
-        {
-            FieldToBackgroundColorConverterFill fieldToBackgroundColorConverterFill = new FieldToBackgroundColorConverterFill();
+        //private void SetBindings()
+        //{
+        //    FieldToBackgroundColorConverterFill fieldToBackgroundColorConverterFill = new FieldToBackgroundColorConverterFill();
+        //
+        //    int       delta = 0;
+        //    int  fieldIndex = 1;
+        //
+        //    for (int rowIndex = 0; rowIndex < NumberOfRows; rowIndex += 1)
+        //    {
+        //        for (int columnIndex = 0; columnIndex < NumberOfColumns; columnIndex += 2)
+        //        {
+        //            Border         border2        = Borders        [fieldIndex - 1];
+        //            FieldViewModel fieldViewModel = FieldViewModels[fieldIndex - 1];
+        //
+        //            border2.SetBinding(Border.BackgroundProperty, new Binding { Source = fieldViewModel, Path = new PropertyPath(nameof(FieldViewModel.FieldStatus)), Converter = fieldToBackgroundColorConverterFill, ConverterParameter = this } );
+        //
+        //            fieldIndex += 1;
+        //        }
+        //
+        //        delta = 1 - delta;
+        //    }
+        //}
 
-            int       delta = 0;
-            int  fieldIndex = 1;
-
-            for (int rowIndex = 0; rowIndex < NumberOfRows; rowIndex += 1)
-            {
-                for (int columnIndex = 0; columnIndex < NumberOfColumns; columnIndex += 2)
-                {
-                    Border         border2        = Borders        [fieldIndex - 1];
-                    FieldViewModel fieldViewModel = FieldViewModels[fieldIndex - 1];
-
-                    border2.SetBinding(Border.BackgroundProperty, new Binding { Source = fieldViewModel, Path = new PropertyPath(nameof(FieldViewModel.FieldStatus)), Converter = fieldToBackgroundColorConverterFill, ConverterParameter = this } );
-
-                    fieldIndex += 1;
-                }
-
-                delta = 1 - delta;
-            }
-        }
-
-        private void ClearBindings()
-        {
-            FieldToBackgroundColorConverterFill fieldToBackgroundColorConverterFill = new FieldToBackgroundColorConverterFill();
-
-            int       delta = 0;
-            int  fieldIndex = 1;
-
-            for (int rowIndex = 0; rowIndex < NumberOfRows; rowIndex += 1)
-            {
-                for (int columnIndex = 0; columnIndex < NumberOfColumns; columnIndex += 2)
-                {
-                    BindingOperations.ClearBinding(Borders[fieldIndex - 1], Border.BackgroundProperty);
-
-                    fieldIndex += 1;
-                }
-
-                delta = 1 - delta;
-            }
-        }
+        //private void ClearBindings()
+        //{
+        //    FieldToBackgroundColorConverterFill fieldToBackgroundColorConverterFill = new FieldToBackgroundColorConverterFill();
+        //
+        //    int       delta = 0;
+        //    int  fieldIndex = 1;
+        //
+        //    for (int rowIndex = 0; rowIndex < NumberOfRows; rowIndex += 1)
+        //    {
+        //        for (int columnIndex = 0; columnIndex < NumberOfColumns; columnIndex += 2)
+        //        {
+        //            BindingOperations.ClearBinding(Borders[fieldIndex - 1], Border.BackgroundProperty);
+        //
+        //            fieldIndex += 1;
+        //        }
+        //
+        //        delta = 1 - delta;
+        //    }
+        //}
 
         #endregion
 
@@ -1041,10 +1046,10 @@ namespace Check.Views
 
             UndoActionStack.Push(new UndoableMove(this, move));
 
-            ResetStatus  ();
+          //ResetStatus  ();
             RefreshFields();
 
-          //SetDefaultStatus();
+            SetDefaultStatus();
         }
 
         private async Task HandleMoveExt(Move move)
@@ -1448,20 +1453,20 @@ namespace Check.Views
 
         public int GetHashCode(byte[] obj)
         {
-            HashCode hash = new HashCode();
+          //HashCode hash = new HashCode();
 
-            hash.Add(obj);
+          //hash.Add(obj);
 
-            return hash.ToHashCode();
+          //return hash.ToHashCode();
 
           //if (obj is null) return 0;
 
-          //unchecked
-          //{
-          //    int hash = 17;
-          //    foreach (var b in obj)
-          //        hash = hash * 31 + b;
-          //    return hash;
-          //}
+            unchecked
+            {
+                int hash = 17;
+                foreach (var b in obj)
+                    hash = hash * 31 + b;
+                return hash;
+            }
         }
     }}

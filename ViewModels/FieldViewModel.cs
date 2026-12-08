@@ -35,16 +35,16 @@ namespace Check.ViewModels
 
             Debug.Assert((fieldIndex >= 1) && (fieldIndex <= 50));
 
-           _fields     = positionViewModel.Position._fields;
-           _fieldIndex = fieldIndex;
+           _positionViewModel = positionViewModel;
+           _fieldIndex        = fieldIndex;
         }
 
         #endregion
 
         #region Fields
 
-        private readonly byte[] _fields    ;
-        private readonly int    _fieldIndex;
+        private readonly PositionViewModel _positionViewModel;
+        private readonly int               _fieldIndex       ;
 
         #endregion
 
@@ -52,8 +52,8 @@ namespace Check.ViewModels
 
         public Field.FieldContentEnum FieldContent
         {
-            get => (Field.FieldContentEnum) _fields[_fieldIndex]               ;
-            set =>                    _fields[_fieldIndex] = (byte) value;
+            get => (Field.FieldContentEnum) _positionViewModel.Position._fields[_fieldIndex]               ;
+            set =>                    _positionViewModel.Position._fields[_fieldIndex] = (byte) value;
         }
 
         private FieldStatusEnum _fieldStatus = FieldStatusEnum.Default;
