@@ -1021,6 +1021,8 @@ namespace Check.Views
         private void SetPosition(Position position)
         {
             Position = position;
+
+            position.GetMovesAndTakes();
         }
 
         #endregion
