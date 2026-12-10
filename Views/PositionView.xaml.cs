@@ -654,7 +654,7 @@ namespace Check.Views
 
         public void ToStartPosition()
         {
-            UndoActionStack.Push(new UndoablePositionAction(this, Position.Copy(), PositionActionIndexEnum.ClearBoard));
+            PushUndoStack(new UndoablePositionAction(this, Position.Copy(), PositionActionIndexEnum.ClearBoard));
 
             Position.Initialize(true);
 
@@ -665,7 +665,7 @@ namespace Check.Views
 
         public void ToSpecialPosition()
         {
-            UndoActionStack.Push(new UndoablePositionAction(this, Position.Copy(), PositionActionIndexEnum.ClearBoard));
+            PushUndoStack(new UndoablePositionAction(this, Position.Copy(), PositionActionIndexEnum.ClearBoard));
 
             Position.Initialize(false);
 
@@ -690,7 +690,7 @@ namespace Check.Views
 
                         IndicatePossibleFromFields();
 
-                        UndoActionStack.Push(new UndoablePositionAction(this, positionCopy, PositionActionIndexEnum.ClearBoard));
+                        PushUndoStack(new UndoablePositionAction(this, positionCopy, PositionActionIndexEnum.ClearBoard));
                     }
                 }
                 finally
@@ -733,7 +733,7 @@ namespace Check.Views
                     {
                         SetDefaultStatus();
 
-                        UndoActionStack.Push(new UndoableMove(this, move));
+                        PushUndoStack(new UndoableMove(this, move));
                     }
                 }
                 finally
@@ -782,7 +782,7 @@ namespace Check.Views
 
                         RefreshFields();
 
-                        UndoActionStack.Push(new UndoableMove(this, bestMove));
+                        PushUndoStack(new UndoableMove(this, bestMove));
                     }
 
                     Position.GetMovesAndTakes();
@@ -811,7 +811,7 @@ namespace Check.Views
         {
             FlipBoardWork();
 
-            UndoActionStack.Push(new UndoableSimpleAction(this, SimpleActionIndexEnum.FlipBoard));
+            PushUndoStack(new UndoableSimpleAction(this, SimpleActionIndexEnum.FlipBoard));
         }
 
         private void FlipBoardWork()
@@ -872,7 +872,7 @@ namespace Check.Views
         {
             FlipTurnWork();
 
-            UndoActionStack.Push(new UndoableSimpleAction(this, SimpleActionIndexEnum.FlipTurn));
+            PushUndoStack(new UndoableSimpleAction(this, SimpleActionIndexEnum.FlipTurn));
         }
 
         private void FlipTurnWork()
@@ -999,11 +999,15 @@ namespace Check.Views
         {
             await PauseIfRequired();
 
-            UndoActionStack.Push(new UndoableMove(this, move));
+            PushUndoStack(new UndoableMove(this, move));
         }
 
         internal void PushUndoStack(IUndoableAction undoableAction)
         {
+            // A new action invalidates everything that could have been redone
+
+            RedoActionStack.Clear();
+
             UndoActionStack.Push(undoableAction);
         }
 
@@ -1046,7 +1050,7 @@ namespace Check.Views
 
             Position.GetMovesAndTakes();
 
-            UndoActionStack.Push(new UndoableMove(this, move));
+            PushUndoStack(new UndoableMove(this, move));
 
           //ResetStatus  ();
             RefreshFields();
@@ -1131,6 +1135,16 @@ namespace Check.Views
                 base.Push(t);
 
                 OnUndoOrRedoChanged();
+            }
+
+            public new void Clear()
+            {
+                if (Count > 0)
+                {
+                    base.Clear();
+
+                    OnUndoOrRedoChanged();
+                }
             }
 
             public new T Pop()
