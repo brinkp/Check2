@@ -14,7 +14,6 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using static Check.ViewModels.FieldViewModel;
-using static Check.Views.PositionView;
 // ReSharper disable LocalizableElement
 
 namespace Check.Views
@@ -685,13 +684,14 @@ namespace Check.Views
                 {
                     Position positionCopy = Position.Copy();
 
-                    Position.Load();
+                    if (Position.Load())
+                    {
+                        ResetStatus();
 
-                    ResetStatus();
+                        IndicatePossibleFromFields();
 
-                    IndicatePossibleFromFields();
-
-                    UndoActionStack.Push(new UndoablePositionAction(this, positionCopy, PositionActionIndexEnum.ClearBoard));
+                        UndoActionStack.Push(new UndoablePositionAction(this, positionCopy, PositionActionIndexEnum.ClearBoard));
+                    }
                 }
                 finally
                 {
@@ -1020,9 +1020,9 @@ namespace Check.Views
 
         private void SetPosition(Position position)
         {
-            Position = position;
-
             position.GetMovesAndTakes();
+
+            Position = position;
         }
 
         #endregion

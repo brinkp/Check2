@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Windows;
 
 #if DEBUG
 #pragma warning disable IDE0047
@@ -929,27 +930,40 @@ namespace Check.Models
             sw.Dispose();
         }
 
-        public void Load(string filename = "default.pos")
+        public bool Load(string filename = "default.pos")
         {
-            StreamReader sr = new StreamReader(filename);
+            bool result = false;
 
-            string json = sr.ReadToEnd();
-
-            sr.Close  ();
-            sr.Dispose();
-
-            byte[] fields = JsonSerializer.Deserialize<byte[]>(json);
-
-            Debug.Assert(fields.Length == _fields.Length);
-
-            for (int fieldIndex = 0; fieldIndex < fields.Length; fieldIndex++)
+            try
             {
-                _fields[fieldIndex] = fields[fieldIndex];
+                StreamReader sr = new StreamReader(filename);
+
+                string json = sr.ReadToEnd();
+
+                sr.Close  ();
+                sr.Dispose();
+
+                byte[] fields = JsonSerializer.Deserialize<byte[]>(json);
+
+                Debug.Assert(fields.Length == _fields.Length);
+
+                for (int fieldIndex = 0; fieldIndex < fields.Length; fieldIndex++)
+                {
+                    _fields[fieldIndex] = fields[fieldIndex];
+                }
+
+                WhiteOrBlacksTurn = (TurnEnum) _fields[0];
+
+                GetMovesAndTakes();
+
+                result = true;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
             }
 
-            WhiteOrBlacksTurn = (TurnEnum) _fields[0];
-
-            GetMovesAndTakes();
+            return result;
         }
 
         public bool FieldsEqual(byte[] fields) => _fields.AsSpan().SequenceEqual(fields);
