@@ -430,36 +430,12 @@ namespace Check.Views
                             ea.Handled = true;
                             break;
                         case Key.Y:
-                            if ((Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift)
-                            {
-                                while (RedoActionStack.Count > 0)
-                                {
-                                    RedoLastAction();
-
-                                    await PauseIfRequired();
-                                }
-                            }
-                            else
-                            {
-                                RedoLastAction();
-                            }
+                            await RedoByKey();
 
                             ea.Handled = false;
                             break;
                         case Key.Z:
-                            if ((Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift)
-                            {
-                                while (UndoActionStack.Count > 0)
-                                {
-                                    UndoLastAction();
-
-                                    await PauseIfRequired();
-                                }
-                            }
-                            else
-                            {
-                                UndoLastAction();
-                            }
+                            await UndoByKey();
 
                             ea.Handled = false;
                             break;
@@ -497,6 +473,58 @@ namespace Check.Views
                             break;
                     }
                 }
+            }
+            else if (CanEdit && ((Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control))
+            {
+                // Editing supports undo and redo only
+
+                switch (ea.Key)
+                {
+                    case Key.Y:
+                        await RedoByKey();
+
+                        ea.Handled = false;
+                        break;
+                    case Key.Z:
+                        await UndoByKey();
+
+                        ea.Handled = false;
+                        break;
+                }
+            }
+        }
+
+        private async Task UndoByKey()
+        {
+            if ((Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift)
+            {
+                while (UndoActionStack.Count > 0)
+                {
+                    UndoLastAction();
+
+                    await PauseIfRequired();
+                }
+            }
+            else
+            {
+                UndoLastAction();
+            }
+        }
+
+        private async Task RedoByKey()
+        {
+            if ((Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift)
+            {
+                while (RedoActionStack.Count > 0)
+                {
+                    RedoLastAction();
+
+                    await PauseIfRequired();
+                }
+            }
+            else
+            {
+                RedoLastAction();
             }
         }
 
@@ -837,7 +865,7 @@ namespace Check.Views
         {
             // This could also be done with a RenderTransform, maybe combined with an animation
 
-            if (CanPlay)
+            if (! Busy) // Not CanPlay: undo and redo are also possible while editing
             {
                 Busy = true;
 
@@ -878,7 +906,7 @@ namespace Check.Views
 
                     SetBorders();
 
-                    IndicatePossibleFromFields();
+                    IndicateStatus();
                 }
                 finally
                 {
@@ -896,7 +924,7 @@ namespace Check.Views
 
         private void FlipTurnWork()
         {
-            if (CanPlay)
+            if (! Busy) // Not CanPlay: undo and redo are also possible while editing
             {
                 Busy = true;
 
@@ -1049,7 +1077,7 @@ namespace Check.Views
 
             Position = position;
 
-            if (OperationStatus != OperationStatusEnum.Playing) ShowEditingMode();
+            IndicateStatus();
         }
 
         #endregion
@@ -1129,7 +1157,21 @@ namespace Check.Views
 
             ResetStatus();
 
-            IndicatePossibleFromFields();
+            IndicateStatus();
+        }
+
+        // While playing, show the fields that can be moved from, otherwise show the editing colours
+
+        private void IndicateStatus()
+        {
+            if (OperationStatus == OperationStatusEnum.Playing)
+            {
+                IndicatePossibleFromFields();
+            }
+            else
+            {
+                ShowEditingMode();
+            }
         }
 
         private void RefreshFields()

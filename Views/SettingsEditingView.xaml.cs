@@ -66,6 +66,7 @@ namespace Check.Views
             gridEditing.   RowDefinitions.Add(new    RowDefinition { Height  = new GridLength(100d) } );
             gridEditing.   RowDefinitions.Add(new    RowDefinition { Height  = new GridLength(100d) } );
             gridEditing.   RowDefinitions.Add(new    RowDefinition { Height  = new GridLength(100d) } );
+            gridEditing.   RowDefinitions.Add(new    RowDefinition { Height  = new GridLength( 40d) } );
 
             gridEditing.ColumnDefinitions.Add(new ColumnDefinition { Width   = new GridLength(200d) } );
             gridEditing.ColumnDefinitions.Add(new ColumnDefinition { Width   = new GridLength(200d) } );
@@ -78,8 +79,18 @@ namespace Check.Views
             Grid.SetRow(borderWhiteKing, 3); Grid.SetColumn(borderWhiteKing, 0);     Grid.SetRow(fieldViewWhiteKing , 3); Grid.SetColumn(fieldViewWhiteKing , 0);
             Grid.SetRow(borderBlackKing, 3); Grid.SetColumn(borderBlackKing, 1);     Grid.SetRow(fieldViewBlackKing , 3); Grid.SetColumn(fieldViewBlackKing , 1);
 
+            Button buttonUndo = new Button { Content = "Undo", Margin = new Thickness(0d, 8d, 4d, 0d), ToolTip = "Undo last action <Ctrl+Z>" } ; Grid.SetRow(buttonUndo, 4); Grid.SetColumn(buttonUndo, 0); buttonUndo.Click += OnUndo;
+            Button buttonRedo = new Button { Content = "Redo", Margin = new Thickness(4d, 8d, 0d, 0d), ToolTip = "Redo last action <Ctrl+Y>" } ; Grid.SetRow(buttonRedo, 4); Grid.SetColumn(buttonRedo, 1); buttonRedo.Click += OnRedo;
+
+            positionView.UndoOrRedoChanged += () =>
+            {
+                buttonUndo.IsEnabled = positionView.CanUndo;
+                buttonRedo.IsEnabled = positionView.CanRedo;
+            } ;
+
             gridEditing.Children.Add(buttonClearPosition);
-            gridEditing.Children.Add(borderEmpty        ); gridEditing.Children.Add(fieldViewEmpty    );
+            gridEditing.Children.Add(buttonUndo         ); gridEditing.Children.Add(buttonRedo        );
+            gridEditing.Children.Add(borderEmpty       ); gridEditing.Children.Add(fieldViewEmpty    );
             gridEditing.Children.Add(borderWhiteMan     ); gridEditing.Children.Add(fieldViewWhiteMan );
             gridEditing.Children.Add(borderBlackMan     ); gridEditing.Children.Add(fieldViewBlackMan );
             gridEditing.Children.Add(borderWhiteKing    ); gridEditing.Children.Add(fieldViewWhiteKing);
@@ -94,8 +105,10 @@ namespace Check.Views
                 positionView.ClearBoard     ();
                 positionView.ShowEditingMode();
 
-                //positionView.PushUndoStack(new );
             }
+
+            void OnUndo(object sender, RoutedEventArgs e) { positionView.UndoLastAction(); }
+            void OnRedo(object sender, RoutedEventArgs e) { positionView.RedoLastAction(); }
         }
 
         #endregion
