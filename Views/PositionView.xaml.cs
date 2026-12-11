@@ -658,6 +658,8 @@ namespace Check.Views
 
             Position.Initialize(true);
 
+            PositionViewModel.RecordPosition();
+
             ResetStatus();
 
             IndicatePossibleFromFields();
@@ -668,6 +670,8 @@ namespace Check.Views
             PushUndoStack(new UndoablePositionAction(this, Position.Copy(), PositionActionIndexEnum.ClearBoard));
 
             Position.Initialize(false);
+
+            PositionViewModel.RecordPosition();
 
             ResetStatus();
 
@@ -686,6 +690,8 @@ namespace Check.Views
 
                     if (Position.Load())
                     {
+                        PositionViewModel.RecordPosition();
+
                         ResetStatus();
 
                         IndicatePossibleFromFields();
@@ -780,6 +786,8 @@ namespace Check.Views
                     {
                         Position.MoveInSitu(ref bestMove);
 
+                        PositionViewModel.RecordPosition();
+
                         RefreshFields();
 
                         PushUndoStack(new UndoableMove(this, bestMove));
@@ -800,9 +808,13 @@ namespace Check.Views
 
         public void ClearBoard()
         {
+            PushUndoStack(new UndoablePositionAction(this, Position.Copy(), PositionActionIndexEnum.ClearBoard));
+
             Position.Clear();
 
             Position.GetMovesAndTakes();
+
+            PositionViewModel.RecordPosition();
 
             SetDefaultStatus();
         }
@@ -886,6 +898,8 @@ namespace Check.Views
                     Position.FlipTurn();
 
                     Position.GetMovesAndTakes();
+
+                    PositionViewModel.RecordPosition();
 
                     SetDefaultStatus();
                 }
@@ -1051,9 +1065,6 @@ namespace Check.Views
             Position.GetMovesAndTakes();
 
             PushUndoStack(new UndoableMove(this, move));
-
-          //ResetStatus  ();
-            RefreshFields();
 
             SetDefaultStatus();
         }
@@ -1223,6 +1234,8 @@ namespace Check.Views
 
             Position.GetMovesAndTakes();
 
+            PositionViewModel.RecordPosition();
+
             SetDefaultStatus();
         }
 
@@ -1290,11 +1303,12 @@ namespace Check.Views
                 Debug.Assert(positionCopy != null);
 
                 PositionView        = positionView;
-                PositionCopy        = positionCopy;
+                PositionBefore      = positionCopy;
                 PositionActionIndex = actionIndex ;
             }
 
-            private Position                PositionCopy        { get; }
+            private Position                PositionBefore      { get; }
+            private Position                PositionAfter       { get; set; }
             private PositionActionIndexEnum PositionActionIndex { get; }
 
             public override void Undo()
@@ -1304,7 +1318,11 @@ namespace Check.Views
                     case PositionActionIndexEnum. NormalPosition:
                     case PositionActionIndexEnum.SpecialPosition:
                     case PositionActionIndexEnum.ClearBoard     :
-                        PositionView.SetPosition(PositionCopy);
+                        // Remember what is being undone, so it can be redone. Always hand out copies: the live position is changed in situ.
+
+                        PositionAfter = PositionView.Position.Copy();
+
+                        PositionView.SetPosition(PositionBefore.Copy());
                         break;
                     default:
                         throw new ArgumentOutOfRangeException(nameof(PositionActionIndex), "Invalid switch value");
@@ -1318,7 +1336,9 @@ namespace Check.Views
                     case PositionActionIndexEnum. NormalPosition:
                     case PositionActionIndexEnum.SpecialPosition:
                     case PositionActionIndexEnum.ClearBoard     :
-                        Debug.Assert(PositionCopy != null);
+                        Debug.Assert(PositionAfter != null);
+
+                        if (PositionAfter != null) PositionView.SetPosition(PositionAfter.Copy());
                         break;
                     default:
                         throw new ArgumentOutOfRangeException(nameof(PositionActionIndex), "Invalid switch value");

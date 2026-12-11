@@ -57,10 +57,7 @@ namespace Check.ViewModels
                 {
                     _position  = value;
 
-                    if (! Positions.ContainsKey(_position._fields))
-                    {
-                          Positions.Add        (_position.CopyFields(), _position.Copy());
-                    }
+                    RecordPosition();
                 }
             }
         }
@@ -70,6 +67,16 @@ namespace Check.ViewModels
         #endregion
 
         #region Public methods
+
+        // Positions are mostly changed in situ, so callers that do so have to record the result
+
+        internal void RecordPosition()
+        {
+            if (! Positions.ContainsKey(Position._fields))
+            {
+                  Positions.Add        (Position.CopyFields(), Position.Copy());
+            }
+        }
 
         public void Move(ref Move move)
         {
