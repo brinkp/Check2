@@ -219,6 +219,71 @@ namespace Check.Tests
         }
 
         [TestMethod]
+        public void StartAndSpecialPosition_WorkWhileEditing_AndCanBeUndone()
+        {
+            RunSta(() =>
+            {
+                (PositionView view, PositionViewModel viewModel) = NewView();
+
+                byte[] start = Fields(viewModel);
+
+                view.SwitchOperationStatus(PositionView.OperationStatusEnum.Editing);
+                view.ClearBoard();
+                view.ToSpecialPosition();
+
+                CollectionAssert.AreEqual(new Position(false).CopyFields(), Fields(viewModel));
+
+                view.ToStartPosition();
+
+                CollectionAssert.AreEqual(start, Fields(viewModel));
+                Assert.AreEqual(PositionView.OperationStatusEnum.Editing, view.OperationStatus);
+
+                view.UndoLastAction();
+
+                CollectionAssert.AreEqual(new Position(false).CopyFields(), Fields(viewModel));
+                Assert.AreEqual(PositionView.OperationStatusEnum.Editing, view.OperationStatus);
+            } );
+        }
+
+        [TestMethod]
+        public void SavePosition_WorksWhileEditing()
+        {
+            RunSta(() =>
+            {
+                string directory = System.IO.Path.Combine(System.IO.Path.GetTempPath(), System.Guid.NewGuid().ToString("N"));
+                string previous  = System.IO.Directory.GetCurrentDirectory();
+
+                System.IO.Directory.CreateDirectory(directory);
+
+                try
+                {
+                    // SavePosition uses the default file name, in the current directory
+
+                    System.IO.Directory.SetCurrentDirectory(directory);
+
+                    (PositionView view, PositionViewModel viewModel) = NewView();
+
+                    view.SwitchOperationStatus(PositionView.OperationStatusEnum.Editing);
+                    view.ClearBoard();
+                    view.SavePosition();
+
+                    Assert.IsTrue(System.IO.File.Exists("default.pos"));
+
+                    view.ToStartPosition();
+                    view.LoadPosition();
+
+                    Assert.AreEqual(0, PieceCount(viewModel), "Load restores the saved, empty board");
+                    Assert.AreEqual(PositionView.OperationStatusEnum.Editing, view.OperationStatus);
+                }
+                finally
+                {
+                    System.IO.Directory.SetCurrentDirectory(previous);
+                    System.IO.Directory.Delete(directory, true);
+                }
+            } );
+        }
+
+        [TestMethod]
         public void SwitchingToPlaying_RecordsTheEditedPosition()
         {
             RunSta(() =>

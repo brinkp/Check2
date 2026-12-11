@@ -478,10 +478,32 @@ namespace Check.Views
             }
             else if (CanEdit && ((Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control))
             {
-                // Editing supports undo and redo only
+                // Editing supports undo and redo, and loading, saving and going to the start or special position
 
                 switch (ea.Key)
                 {
+                    case Key.L:
+                        LoadPosition();
+
+                        ea.Handled = true;
+                        break;
+                    case Key.S:
+                        SavePosition();
+
+                        ea.Handled = true;
+                        break;
+                    case Key.N:
+                        if ((Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift)
+                        {
+                            ToSpecialPosition();
+                        }
+                        else
+                        {
+                            ToStartPosition();
+                        }
+
+                        ea.Handled = true;
+                        break;
                     case Key.Y:
                         await RedoByKey();
 
@@ -713,7 +735,7 @@ namespace Check.Views
 
             ResetStatus();
 
-            IndicatePossibleFromFields();
+            IndicateStatus();
         }
 
         public void ToSpecialPosition()
@@ -726,12 +748,12 @@ namespace Check.Views
 
             ResetStatus();
 
-            IndicatePossibleFromFields();
+            IndicateStatus();
         }
 
         public void LoadPosition()
         {
-            if (CanPlay)
+            if (! Busy) // Not CanPlay: also possible while editing
             {
                 Busy = true;
 
@@ -745,7 +767,7 @@ namespace Check.Views
 
                         ResetStatus();
 
-                        IndicatePossibleFromFields();
+                        IndicateStatus();
 
                         PushUndoStack(new UndoablePositionAction(this, positionCopy, PositionActionIndexEnum.ClearBoard));
                     }
@@ -759,7 +781,7 @@ namespace Check.Views
 
         public void SavePosition()
         {
-            if (CanPlay)
+            if (! Busy) // Not CanPlay: also possible while editing
             {
                 Busy = true;
 
