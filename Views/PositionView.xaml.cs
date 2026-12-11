@@ -379,6 +379,11 @@ namespace Check.Views
                 {
                     switch (ea.Key)
                     {
+                        case Key.Tab:
+                            SwitchOperationStatus(OperationStatusEnum.Editing);
+
+                            ea.Handled = true;
+                            break;
                         case Key.A:
                             AutomaticMoves = ! AutomaticMoves;
 
@@ -482,6 +487,11 @@ namespace Check.Views
 
                 switch (ea.Key)
                 {
+                    case Key.Tab:
+                        SwitchOperationStatus(OperationStatusEnum.Playing);
+
+                        ea.Handled = true;
+                        break;
                     case Key.L:
                         LoadPosition();
 

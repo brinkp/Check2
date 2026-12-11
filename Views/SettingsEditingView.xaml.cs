@@ -92,7 +92,7 @@ namespace Check.Views
 
             gridEditing.Children.Add(buttonClearPosition);
             gridEditing.Children.Add(buttonUndo         ); gridEditing.Children.Add(buttonRedo        );
-            gridEditing.Children.Add(borderEmpty       ); gridEditing.Children.Add(fieldViewEmpty    );
+            gridEditing.Children.Add(borderEmpty        ); gridEditing.Children.Add(fieldViewEmpty    );
             gridEditing.Children.Add(borderWhiteMan     ); gridEditing.Children.Add(fieldViewWhiteMan );
             gridEditing.Children.Add(borderBlackMan     ); gridEditing.Children.Add(fieldViewBlackMan );
             gridEditing.Children.Add(borderWhiteKing    ); gridEditing.Children.Add(fieldViewWhiteKing);
@@ -100,7 +100,7 @@ namespace Check.Views
 
             Content      = gridEditing;
 
-            FieldContent = Field.FieldContentEnum.Empty;
+            FieldContent = Field.FieldContentEnum.WhiteMan; // The initially selected item
 
             void OnClearPosition(object sender, RoutedEventArgs e)
             {

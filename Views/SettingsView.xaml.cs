@@ -16,8 +16,8 @@ namespace Check.Views
 
             TabControl tabControl = new TabControl();
 
-            tabControl.Items.Add(new TabItem { Header = "Playing", Content = new SettingsPlayingView(positionView) } );
-            tabControl.Items.Add(new TabItem { Header = "Editing", Content = new SettingsEditingView(positionView) } );
+            tabControl.Items.Add(new TabItem { Header = "Playing", ToolTip = "Switch to playing <Ctrl+Tab>", Content = new SettingsPlayingView(positionView) } );
+            tabControl.Items.Add(new TabItem { Header = "Editing", ToolTip = "Switch to editing <Ctrl+Tab>", Content = new SettingsEditingView(positionView) } );
 
             tabControl.SelectionChanged += (sender, ea) =>
             {
