@@ -922,12 +922,14 @@ namespace Check.Models
 
         public void Save(string filename = "default.pos")
         {
-            StreamWriter sw = new StreamWriter(filename);
+            // Serialize first: if that fails no (empty) file is created, and the file is always closed
 
-            sw.WriteLine(JsonSerializer.Serialize(_fields));
+            string json = JsonSerializer.Serialize(_fields);
 
-            sw.Close  ();
-            sw.Dispose();
+            using (StreamWriter sw = new StreamWriter(filename))
+            {
+                sw.WriteLine(json);
+            }
         }
 
         public bool Load(string filename = "default.pos")
@@ -936,12 +938,12 @@ namespace Check.Models
 
             try
             {
-                StreamReader sr = new StreamReader(filename);
+                string json;
 
-                string json = sr.ReadToEnd();
-
-                sr.Close  ();
-                sr.Dispose();
+                using (StreamReader sr = new StreamReader(filename))
+                {
+                    json = sr.ReadToEnd();
+                }
 
                 byte[] fields = JsonSerializer.Deserialize<byte[]>(json);
 
