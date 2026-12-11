@@ -349,7 +349,12 @@ namespace Check.Views
                     case OperationStatusEnum.Editing:
                         Debug.Assert(SettingsEditingView != null);
 
-                        fieldViewModel.FieldContent = SettingsEditingView.FieldContent;
+                        if (fieldViewModel.FieldContent != SettingsEditingView.FieldContent)
+                        {
+                            PushUndoStack(new UndoablePositionAction(this, Position.Copy(), PositionActionIndexEnum.ClearBoard));
+
+                            fieldViewModel.FieldContent = SettingsEditingView.FieldContent;
+                        }
 
                         fieldViewModel.Refresh();
                         break;
@@ -586,6 +591,8 @@ namespace Check.Views
                     {
                         case OperationStatusEnum.Playing:
                             Position.GetMovesAndTakes();
+
+                            PositionViewModel.RecordPosition(); // The result of editing
 
                             SetDefaultStatus();
                             break;
@@ -1041,6 +1048,8 @@ namespace Check.Views
             position.GetMovesAndTakes();
 
             Position = position;
+
+            if (OperationStatus != OperationStatusEnum.Playing) ShowEditingMode();
         }
 
         #endregion
@@ -1060,25 +1069,28 @@ namespace Check.Views
 
         private void HandleMove(Move move)
         {
-            PositionViewModel.Move(ref move);
+            if ((RedoActionStack.Count > 0) && ((RedoActionStack.Peek() as UndoableMove)?.GetMove().Equals(ref move) == true))
+            {
+                // The move is the next one in the redo chain: redo it, so the rest of the chain stays available.
+                // This must not depend on Busy, because automatic moves can be made while busy.
 
-            Position.GetMovesAndTakes();
+                RedoTopAction();
+            }
+            else
+            {
+                PositionViewModel.Move(ref move);
 
-            PushUndoStack(new UndoableMove(this, move));
+                Position.GetMovesAndTakes();
 
-            SetDefaultStatus();
+                PushUndoStack(new UndoableMove(this, move));
+
+                SetDefaultStatus();
+            }
         }
 
         private async Task HandleMoveExt(Move move)
         {
-            if ((RedoActionStack.Count > 0) && ((RedoActionStack.Peek() as UndoableMove)?.GetMove().Equals(ref move) == true))
-            {
-                RedoLastAction();
-            }
-            else
-            {
-                HandleMove(move);
-            }
+            HandleMove(move);
 
             await CheckAutomaticMoves();
         }
@@ -1199,23 +1211,19 @@ namespace Check.Views
         {
             if (! Busy)
             {
-                //Busy = true;
+                RedoTopAction();
+            }
+        }
 
-                //try
-                //{
-                if (RedoActionStack.Count > 0)
-                {
-                    IUndoableAction undoableAction = RedoActionStack.Pop();
+        private void RedoTopAction()
+        {
+            if (RedoActionStack.Count > 0)
+            {
+                IUndoableAction undoableAction = RedoActionStack.Pop();
 
-                    UndoActionStack.Push(undoableAction);
+                UndoActionStack.Push(undoableAction);
 
-                    undoableAction.Redo();
-                }
-                //}
-                //finally
-                //{
-                //    Busy = false;
-                //}
+                undoableAction.Redo();
             }
         }
 
