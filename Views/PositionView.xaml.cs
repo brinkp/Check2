@@ -73,6 +73,8 @@ namespace Check.Views
             UndoOrRedoChanged?.Invoke();
         }
 
+        public event Action OperationStatusChanged;
+
         #endregion
 
         #region Constructors
@@ -631,7 +633,21 @@ namespace Check.Views
                         default:
                             throw new ArgumentOutOfRangeException(nameof(value), "Invalid switch value");
                     }
+
+                    OperationStatusChanged?.Invoke();
                 }
+            }
+        }
+
+        // Use this when the user switches between playing and editing; undo and redo set OperationStatus directly
+
+        internal void SwitchOperationStatus(OperationStatusEnum value)
+        {
+            if (OperationStatus != value)
+            {
+                PushUndoStack(new UndoableOperationStatus(this, OperationStatus, value));
+
+                OperationStatus = value;
             }
         }
 
@@ -1394,6 +1410,24 @@ namespace Check.Views
                         throw new ArgumentOutOfRangeException(nameof(PositionActionIndex), "Invalid switch value");
                 }
             }
+        }
+
+        private class UndoableOperationStatus : UndoableBase
+        {
+            public UndoableOperationStatus(PositionView positionView, OperationStatusEnum from, OperationStatusEnum to)
+            {
+                Debug.Assert(positionView != null);
+
+                PositionView = positionView;
+                From         = from;
+                To           = to;
+            }
+
+            private OperationStatusEnum From { get; }
+            private OperationStatusEnum To   { get; }
+
+            public override void Undo() { PositionView.OperationStatus = From; }
+            public override void Redo() { PositionView.OperationStatus = To  ; }
         }
 
         private class UndoableSimpleAction : UndoableBase

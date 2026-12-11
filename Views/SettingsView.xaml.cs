@@ -21,17 +21,27 @@ namespace Check.Views
 
             tabControl.SelectionChanged += (sender, ea) =>
             {
-                switch (tabControl.SelectedContent)
+                switch (tabControl.SelectedIndex)
                 {
-                    case SettingsEditingView _:
-                        positionView.OperationStatus = PositionView.OperationStatusEnum.Editing;
+                    case 1: // Editing
+                        positionView.SwitchOperationStatus(PositionView.OperationStatusEnum.Editing);
                         break;
-                    case SettingsPlayingView _:
-                        positionView.OperationStatus = PositionView.OperationStatusEnum.Playing;
+                    case 0: // Playing
+                        positionView.SwitchOperationStatus(PositionView.OperationStatusEnum.Playing);
+                        break;
+                    case -1: // No selection while the tabs are being (re)built
                         break;
                     default:
-                        throw new ArgumentOutOfRangeException(nameof(tabControl.SelectedContent), @"Invalid switch value");
+                        throw new ArgumentOutOfRangeException(nameof(tabControl.SelectedIndex), @"Invalid switch value");
                 }
+            } ;
+
+            // Undo and redo can change the mode as well: follow it with the tab. This does not push another action,
+            // because SwitchOperationStatus does nothing when the mode already is the requested one.
+
+            positionView.OperationStatusChanged += () =>
+            {
+                tabControl.SelectedIndex = (positionView.OperationStatus == PositionView.OperationStatusEnum.Editing) ? 1 : 0;
             } ;
 
             Content = tabControl;
