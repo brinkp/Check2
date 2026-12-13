@@ -63,10 +63,12 @@ namespace Check.Views
             Grid gridEditing = new Grid { Margin = new Thickness(16d, 16d, 16d, 0d ) } ;
             
             gridEditing.   RowDefinitions.Add(new    RowDefinition { Height  = new GridLength( 40d) } );
-            gridEditing.   RowDefinitions.Add(new    RowDefinition { Height  = new GridLength( 30d) } );
             gridEditing.   RowDefinitions.Add(new    RowDefinition { Height  = new GridLength(100d) } );
             gridEditing.   RowDefinitions.Add(new    RowDefinition { Height  = new GridLength(100d) } );
             gridEditing.   RowDefinitions.Add(new    RowDefinition { Height  = new GridLength(100d) } );
+            gridEditing.   RowDefinitions.Add(new    RowDefinition { Height  = new GridLength( 40d) } );
+            gridEditing.   RowDefinitions.Add(new    RowDefinition { Height  = new GridLength( 40d) } );
+            gridEditing.   RowDefinitions.Add(new    RowDefinition { Height  = new GridLength( 40d) } );
 
             // The same column widths as in the Playing view, so Undo and Redo are at exactly the same place
 
@@ -76,13 +78,23 @@ namespace Check.Views
             Button buttonUndo = new Button { Content = new TextBlock { Text = "Undo last action", VerticalAlignment = VerticalAlignment.Center }, Height = 28d, Margin = new Thickness(4d), ToolTip = "Undo last action <Ctrl+Z>" } ; Grid.SetRow(buttonUndo, 0); Grid.SetColumn(buttonUndo, 0); buttonUndo.Click += OnUndo;
             Button buttonRedo = new Button { Content = new TextBlock { Text = "Redo last action", VerticalAlignment = VerticalAlignment.Center }, Height = 28d, Margin = new Thickness(4d), ToolTip = "Redo last action <Ctrl+Y>" } ; Grid.SetRow(buttonRedo, 0); Grid.SetColumn(buttonRedo, 1); buttonRedo.Click += OnRedo;
 
-            Button buttonClearPosition = new Button { Content = "Clear position" } ; Grid.SetRow(buttonClearPosition, 1); Grid.SetColumn(buttonClearPosition, 0); Grid.SetColumnSpan(buttonClearPosition, 2); buttonClearPosition.Click += OnClearPosition;
+            Button buttonClearPosition = new Button { Content = new TextBlock { Text = "Clear position", VerticalAlignment = VerticalAlignment.Center }, Height = 28d, Margin = new Thickness(4d) } ; Grid.SetRow(buttonClearPosition, 4); Grid.SetColumn(buttonClearPosition, 0); Grid.SetColumnSpan(buttonClearPosition, 2); buttonClearPosition.Click += OnClearPosition;
 
-            Grid.SetRow(borderEmpty    , 2); Grid.SetColumn(borderEmpty    , 0);     Grid.SetRow(fieldViewEmpty     , 2); Grid.SetColumn(fieldViewEmpty     , 0); Grid.SetColumnSpan(borderEmpty        , 2); Grid.SetColumnSpan(fieldViewEmpty, 2);
-            Grid.SetRow(borderWhiteMan , 3); Grid.SetColumn(borderWhiteMan , 0);     Grid.SetRow(fieldViewWhiteMan  , 3); Grid.SetColumn(fieldViewWhiteMan  , 0);
-            Grid.SetRow(borderBlackMan , 3); Grid.SetColumn(borderBlackMan , 1);     Grid.SetRow(fieldViewBlackMan  , 3); Grid.SetColumn(fieldViewBlackMan  , 1);
-            Grid.SetRow(borderWhiteKing, 4); Grid.SetColumn(borderWhiteKing, 0);     Grid.SetRow(fieldViewWhiteKing , 4); Grid.SetColumn(fieldViewWhiteKing , 0);
-            Grid.SetRow(borderBlackKing, 4); Grid.SetColumn(borderBlackKing, 1);     Grid.SetRow(fieldViewBlackKing , 4); Grid.SetColumn(fieldViewBlackKing , 1);
+            Grid.SetRow(borderEmpty    , 1); Grid.SetColumn(borderEmpty    , 0);     Grid.SetRow(fieldViewEmpty     , 1); Grid.SetColumn(fieldViewEmpty     , 0); Grid.SetColumnSpan(borderEmpty        , 2); Grid.SetColumnSpan(fieldViewEmpty, 2);
+            Grid.SetRow(borderWhiteMan , 2); Grid.SetColumn(borderWhiteMan , 0);     Grid.SetRow(fieldViewWhiteMan  , 2); Grid.SetColumn(fieldViewWhiteMan  , 0);
+            Grid.SetRow(borderBlackMan , 2); Grid.SetColumn(borderBlackMan , 1);     Grid.SetRow(fieldViewBlackMan  , 2); Grid.SetColumn(fieldViewBlackMan  , 1);
+            Grid.SetRow(borderWhiteKing, 3); Grid.SetColumn(borderWhiteKing, 0);     Grid.SetRow(fieldViewWhiteKing , 3); Grid.SetColumn(fieldViewWhiteKing , 0);
+            Grid.SetRow(borderBlackKing, 3); Grid.SetColumn(borderBlackKing, 1);     Grid.SetRow(fieldViewBlackKing , 3); Grid.SetColumn(fieldViewBlackKing , 1);
+
+            // The same buttons, texts and tooltips as in the Playing view
+
+            Button buttonLoadPosition    = new Button { Content = new TextBlock { Text = "Load stored position" , VerticalAlignment = VerticalAlignment.Center }, Height = 28d, Margin = new Thickness(4d), ToolTip = "Load stored position <Ctrl+L>"   } ; Grid.SetRow(buttonLoadPosition   , 5); Grid.SetColumn(buttonLoadPosition   , 0); buttonLoadPosition   .Click += OnLoadPosition   ;
+            Button buttonSavePosition    = new Button { Content = new TextBlock { Text = "Save current position", VerticalAlignment = VerticalAlignment.Center }, Height = 28d, Margin = new Thickness(4d), ToolTip = "Save current position <Ctrl+S>" } ; Grid.SetRow(buttonSavePosition   , 5); Grid.SetColumn(buttonSavePosition   , 1); buttonSavePosition   .Click += OnSavePosition   ;
+            Button buttonStartPosition   = new Button { Content = new TextBlock { Text = "To start position"    , VerticalAlignment = VerticalAlignment.Center }, Height = 28d, Margin = new Thickness(4d), ToolTip = "To start position <Ctrl+N>"        } ; Grid.SetRow(buttonStartPosition  , 6); Grid.SetColumn(buttonStartPosition  , 0); buttonStartPosition  .Click += OnStartPosition  ;
+            Button buttonSpecialPosition = new Button { Content = new TextBlock { Text = "To special position"  , VerticalAlignment = VerticalAlignment.Center }, Height = 28d, Margin = new Thickness(4d), ToolTip = "To special position <Ctrl+Shift+N>" } ; Grid.SetRow(buttonSpecialPosition, 6); Grid.SetColumn(buttonSpecialPosition, 1); buttonSpecialPosition.Click += OnSpecialPosition;
+
+            gridEditing.Children.Add(buttonLoadPosition ); gridEditing.Children.Add(buttonSavePosition   );
+            gridEditing.Children.Add(buttonStartPosition); gridEditing.Children.Add(buttonSpecialPosition);
 
             positionView.UndoOrRedoChanged += () =>
             {
@@ -111,6 +123,11 @@ namespace Check.Views
 
             void OnUndo(object sender, RoutedEventArgs e) { positionView.UndoLastAction(); }
             void OnRedo(object sender, RoutedEventArgs e) { positionView.RedoLastAction(); }
+
+            void OnLoadPosition   (object sender, RoutedEventArgs e) { positionView.LoadPosition      (); }
+            void OnSavePosition   (object sender, RoutedEventArgs e) { positionView.SavePosition      (); }
+            void OnStartPosition  (object sender, RoutedEventArgs e) { positionView.ToStartPosition   (); }
+            void OnSpecialPosition(object sender, RoutedEventArgs e) { positionView.ToSpecialPosition (); }
         }
 
         #endregion
