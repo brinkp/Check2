@@ -5,7 +5,6 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using System.Windows.Input;
 using System.Windows.Media;
 using static Check.Views.PositionView;
 
@@ -134,21 +133,21 @@ namespace Check.Views
 
         #region Event handlers
 
-        private void FieldViewEmptyOnMouseDown(object sender, MouseButtonEventArgs ea)
-        {
-            if (sender is FieldView fieldView)
-            {
-                FieldViewModelEmpty     .FieldStatus = FieldViewModel.FieldStatusEnum.Editing;
-                FieldViewModelWhiteMan  .FieldStatus = FieldViewModel.FieldStatusEnum.Editing;
-                FieldViewModelBlackMan  .FieldStatus = FieldViewModel.FieldStatusEnum.Editing;
-                FieldViewModelWhiteKing .FieldStatus = FieldViewModel.FieldStatusEnum.Editing;
-                FieldViewModelBlackKing .FieldStatus = FieldViewModel.FieldStatusEnum.Editing;
-
-                fieldView.FieldViewModel.FieldStatus = FieldViewModel.FieldStatusEnum.FromGiven;
-            }
-
-            ea.Handled = true;
-        }
+      //private void FieldViewEmptyOnMouseDown(object sender, MouseButtonEventArgs ea)
+      //{
+      //    if (sender is FieldView fieldView)
+      //    {
+      //        FieldViewModelEmpty     .FieldStatus = FieldViewModel.FieldStatusEnum.Editing;
+      //        FieldViewModelWhiteMan  .FieldStatus = FieldViewModel.FieldStatusEnum.Editing;
+      //        FieldViewModelBlackMan  .FieldStatus = FieldViewModel.FieldStatusEnum.Editing;
+      //        FieldViewModelWhiteKing .FieldStatus = FieldViewModel.FieldStatusEnum.Editing;
+      //        FieldViewModelBlackKing .FieldStatus = FieldViewModel.FieldStatusEnum.Editing;
+      //
+      //        fieldView.FieldViewModel.FieldStatus = FieldViewModel.FieldStatusEnum.FromGiven;
+      //    }
+      //
+      //    ea.Handled = true;
+      //}
 
         #endregion
 

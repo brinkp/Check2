@@ -1,5 +1,4 @@
-﻿using Check.Views;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -7,6 +6,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Windows;
+using Check.ViewModels;
 
 #if DEBUG
 #pragma warning disable IDE0047
@@ -962,7 +962,12 @@ namespace Check.Models
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                string errorMessage = "Error in Position::Load " + ex.Message;
+#if (WPF)
+                MessageBox.Show(errorMessage);
+#else
+                Console.WriteLine(errorMessage);
+#endif
             }
 
             return result;
@@ -1051,7 +1056,7 @@ namespace Check.Models
 
         #region Equals
 
-        private static ByteArrayComparer MyByteArrayComparer { get; } = new ByteArrayComparer();
+        private static BaseViewModel.ByteArrayComparer MyByteArrayComparer { get; } = new BaseViewModel.ByteArrayComparer();
 
         public bool Equals(Position position2) => (! (position2 is null)) && MyByteArrayComparer.Equals(_fields, position2._fields);
 

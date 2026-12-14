@@ -6,6 +6,8 @@ namespace Check.Views
 {
     public partial class SettingsView
     {
+        #region Constructors
+
         public SettingsView(PositionView positionView)
         {
             InitializeComponent();
@@ -46,5 +48,7 @@ namespace Check.Views
 
             Content = tabControl;
         }
+
+        #endregion
     }
 }

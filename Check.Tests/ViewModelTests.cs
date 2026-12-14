@@ -1,7 +1,6 @@
 using System.Linq;
 using Check.Models;
 using Check.ViewModels;
-using Check.Views;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static Check.Tests.TestHelpers;
 
@@ -15,7 +14,7 @@ namespace Check.Tests
         [TestMethod]
         public void ByteArrayComparer_EqualContent_GivesEqualHashCodes()
         {
-            ByteArrayComparer comparer = new ByteArrayComparer();
+            BaseViewModel.ByteArrayComparer comparer = new BaseViewModel.ByteArrayComparer();
 
             byte[] a = { 1, 2, 3 };
             byte[] b = { 1, 2, 3 };
@@ -27,7 +26,7 @@ namespace Check.Tests
         [TestMethod]
         public void ByteArrayComparer_DifferentContent_IsNotEqual()
         {
-            ByteArrayComparer comparer = new ByteArrayComparer();
+            BaseViewModel.ByteArrayComparer comparer = new BaseViewModel.ByteArrayComparer();
 
             Assert.IsFalse(comparer.Equals(new byte[] { 1, 2, 3 }, new byte[] { 1, 2, 4 }));
             Assert.IsFalse(comparer.Equals(new byte[] { 1, 2, 3 }, new byte[] { 1, 2 }));
@@ -37,7 +36,7 @@ namespace Check.Tests
         [TestMethod]
         public void ByteArrayComparer_WorksAsDictionaryComparer()
         {
-            var dictionary = new System.Collections.Generic.Dictionary<byte[], int>(new ByteArrayComparer()) { { new byte[] { 1, 2, 3 }, 7 } };
+            var dictionary = new System.Collections.Generic.Dictionary<byte[], int>(new BaseViewModel.ByteArrayComparer()) { { new byte[] { 1, 2, 3 }, 7 } };
 
             Assert.IsTrue(dictionary.TryGetValue(new byte[] { 1, 2, 3 }, out int value));
             Assert.AreEqual(7, value);

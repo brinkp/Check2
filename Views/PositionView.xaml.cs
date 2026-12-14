@@ -146,8 +146,7 @@ namespace Check.Views
                 delta = 1 - delta;
             }
 
-          //SetBindings();
-            SetBorders ();
+            SetBorders();
 
             Content     = Grid;
 
@@ -166,49 +165,6 @@ namespace Check.Views
                 OnPropertyChanged(nameof(DisplayIntermediatePositions));
             } ;
         }
-
-        //private void SetBindings()
-        //{
-        //    FieldToBackgroundColorConverterFill fieldToBackgroundColorConverterFill = new FieldToBackgroundColorConverterFill();
-        //
-        //    int       delta = 0;
-        //    int  fieldIndex = 1;
-        //
-        //    for (int rowIndex = 0; rowIndex < NumberOfRows; rowIndex += 1)
-        //    {
-        //        for (int columnIndex = 0; columnIndex < NumberOfColumns; columnIndex += 2)
-        //        {
-        //            Border         border2        = Borders        [fieldIndex - 1];
-        //            FieldViewModel fieldViewModel = FieldViewModels[fieldIndex - 1];
-        //
-        //            border2.SetBinding(Border.BackgroundProperty, new Binding { Source = fieldViewModel, Path = new PropertyPath(nameof(FieldViewModel.FieldStatus)), Converter = fieldToBackgroundColorConverterFill, ConverterParameter = this } );
-        //
-        //            fieldIndex += 1;
-        //        }
-        //
-        //        delta = 1 - delta;
-        //    }
-        //}
-
-        //private void ClearBindings()
-        //{
-        //    FieldToBackgroundColorConverterFill fieldToBackgroundColorConverterFill = new FieldToBackgroundColorConverterFill();
-        //
-        //    int       delta = 0;
-        //    int  fieldIndex = 1;
-        //
-        //    for (int rowIndex = 0; rowIndex < NumberOfRows; rowIndex += 1)
-        //    {
-        //        for (int columnIndex = 0; columnIndex < NumberOfColumns; columnIndex += 2)
-        //        {
-        //            BindingOperations.ClearBinding(Borders[fieldIndex - 1], Border.BackgroundProperty);
-        //
-        //            fieldIndex += 1;
-        //        }
-        //
-        //        delta = 1 - delta;
-        //    }
-        //}
 
         #endregion
 
@@ -1132,17 +1088,6 @@ namespace Check.Views
 
         #region User interface update methods
 
-        private void UpdateUserInterface()
-        {
-            // ResetStatus               (): clear statuses of all fields and trigger bindings for all fields
-            // Position.GetMovesAndTakes (): get all moves and takes in a new Position
-            // IndicatePossibleFromFields(): for all moves set From field  status
-            // IndicatePossibleToFields  (): for one move  set To   field  status
-            // IndicatePossibleTakeFields(): for one move  set Take fields statuses
-            // SetDefaultStatus          (): 
-            // RefreshFields             (): trigger bindings for all fields
-        }
-
         private void HandleMove(Move move)
         {
             if ((RedoActionStack.Count > 0) && ((RedoActionStack.Peek() as UndoableMove)?.GetMove().Equals(ref move) == true))
@@ -1586,39 +1531,4 @@ namespace Check.Views
 
         #endregion
     }
-
-    public class ByteArrayComparer : IEqualityComparer<byte[]>
-    {
-        public bool Equals(byte[] x, byte[] y)
-        {
-            if (x is null || y is null) return false;
-
-            int lengthX  = x.Length;
-            int lengthY  = y.Length;
-
-            if (lengthX != lengthY)     return false;
-
-            if (ReferenceEquals(x, y))  return true ;
-
-            return x.AsSpan().SequenceEqual(y.AsSpan());
-        }
-
-        public int GetHashCode(byte[] obj)
-        {
-          //HashCode hash = new HashCode();
-
-          //hash.Add(obj);
-
-          //return hash.ToHashCode();
-
-          //if (obj is null) return 0;
-
-            unchecked
-            {
-                int hash = 17;
-                foreach (var b in obj)
-                    hash = hash * 31 + b;
-                return hash;
-            }
-        }
-    }}
+}
